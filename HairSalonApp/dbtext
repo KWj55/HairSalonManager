@@ -1,0 +1,3 @@
+
+//DB연결 문자열
+//Server=127.0.0.1; Port=3306; Database=HairSalonDB; Uid=root; Pwd=R.ladnwnd1;
