@@ -34,8 +34,6 @@ namespace HairSalonApp
             base.OnLoad(e);
             InitializeTableSelector();
             LoadSelectedTable(); // Load the default selected table
-            LoadChartData(); // Load data into the chart
-            LoadMonthlyServiceChart(); // 최근 12개월 기준 시술이 가장 많았던 달
             LoadTopDesignerChart(); // 시술횟수가 가장 많은 디자이너
             LoadTopServiceChart(); // 시술 횟수가 가장 많은 시술
         }
@@ -60,13 +58,26 @@ namespace HairSalonApp
                 return;
             }
 
-            // Assuming single row selection for editing
             object selectedRowData = dataGridViewReservations.SelectedRows[0].DataBoundItem;
             string selectedTable = comboBoxTables.SelectedItem.ToString();
-            int entityId = -1; // Default to invalid ID
+            int entityId = -1;
 
-            // Use reflection to get the ID from the anonymous type
-            PropertyInfo idProperty = selectedRowData.GetType().GetProperty("Id");
+            string idPropertyName;
+            switch (selectedTable)
+            {
+                case "Customer":
+                    idPropertyName = "CustomerId";
+                    break;
+                case "HairDesigner":
+                    idPropertyName = "DesignerId";
+                    break;
+                case "HairReservation":
+                default:
+                    idPropertyName = "Id"; // This is the alias from the anonymous type
+                    break;
+            }
+
+            PropertyInfo idProperty = selectedRowData.GetType().GetProperty(idPropertyName);
 
             if (idProperty != null && idProperty.PropertyType == typeof(int))
             {
@@ -78,33 +89,32 @@ namespace HairSalonApp
                 return;
             }
 
-            object entityToEdit = _context.HairReservation
-                                           .Include(r => r.Customer)
-                                           .Include(r => r.HairDesigner)
-                                           .FirstOrDefault(r => r.ReservationId == entityId);
-
-            if (entityToEdit == null)
-            {
-                MessageBox.Show("수정할 데이터를 찾을 수 없습니다.", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            // Create a new DbContext for the AddEditForm to avoid tracking issues
             using (var editContext = new AppDbContext())
             {
-                // Re-fetch the entity in the new context to ensure it's tracked
-                object entityToEditInNewContext = editContext.HairReservation
-                                                              .Include(r => r.Customer)
-                                                              .Include(r => r.HairDesigner)
-                                                              .FirstOrDefault(r => r.ReservationId == entityId);
-
-                if (entityToEditInNewContext == null)
+                object entityToEdit = null;
+                switch (selectedTable)
                 {
-                    MessageBox.Show("수정할 데이터를 다시 로드할 수 없습니다.", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    case "HairReservation":
+                        entityToEdit = editContext.HairReservation
+                                                   .Include(r => r.Customer)
+                                                   .Include(r => r.HairDesigner)
+                                                   .FirstOrDefault(r => r.ReservationId == entityId);
+                        break;
+                    case "Customer":
+                        entityToEdit = editContext.Customer.Find(entityId);
+                        break;
+                    case "HairDesigner":
+                        entityToEdit = editContext.HairDesigner.Find(entityId);
+                        break;
+                }
+
+                if (entityToEdit == null)
+                {
+                    MessageBox.Show("수정할 데이터를 찾을 수 없습니다.", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
-                using (AddEditForm editForm = new AddEditForm(selectedTable, editContext, entityToEditInNewContext))
+                using (AddEditForm editForm = new AddEditForm(selectedTable, editContext, entityToEdit))
                 {
                     if (editForm.ShowDialog() == DialogResult.OK)
                     {
@@ -129,9 +139,23 @@ namespace HairSalonApp
 
             object selectedRowData = dataGridViewReservations.SelectedRows[0].DataBoundItem;
             string selectedTable = comboBoxTables.SelectedItem.ToString();
-            int entityId = -1; // Default to invalid ID
+            int entityId = -1;
 
-            string idPropertyName = "Id"; // This is the property name in the anonymous type
+            string idPropertyName;
+            switch (selectedTable)
+            {
+                case "Customer":
+                    idPropertyName = "CustomerId";
+                    break;
+                case "HairDesigner":
+                    idPropertyName = "DesignerId";
+                    break;
+                case "HairReservation":
+                default:
+                    idPropertyName = "Id"; // Alias from anonymous type
+                    break;
+            }
+
             PropertyInfo idProperty = selectedRowData.GetType().GetProperty(idPropertyName);
 
             if (idProperty != null && idProperty.PropertyType == typeof(int))
@@ -146,7 +170,19 @@ namespace HairSalonApp
 
             try
             {
-                object entityToDelete = _context.HairReservation.Find(entityId);
+                object entityToDelete = null;
+                switch (selectedTable)
+                {
+                    case "Customer":
+                        entityToDelete = _context.Customer.Find(entityId);
+                        break;
+                    case "HairDesigner":
+                        entityToDelete = _context.HairDesigner.Find(entityId);
+                        break;
+                    case "HairReservation":
+                        entityToDelete = _context.HairReservation.Find(entityId);
+                        break;
+                }
 
                 if (entityToDelete != null)
                 {
@@ -169,6 +205,8 @@ namespace HairSalonApp
         private void InitializeTableSelector()
         {
             comboBoxTables.Items.Add("HairReservation");
+            comboBoxTables.Items.Add("Customer");
+            comboBoxTables.Items.Add("HairDesigner");
             comboBoxTables.SelectedItem = "HairReservation"; // Default selection
             comboBoxTables.DropDownStyle = ComboBoxStyle.DropDownList; // Make it non-editable
             comboBoxTables.SelectedIndexChanged += ComboBoxTables_SelectedIndexChanged;
@@ -349,150 +387,6 @@ namespace HairSalonApp
                     dgv.Columns["Position"].Width = 100;
                     dgv.Columns["AvailableServices"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
                     break;
-            }
-        }
-
-        private void LoadChartData()
-        {
-            try
-            {
-                // Get the past 12 months of data
-                var today = DateTime.Today;
-                var startDate = today.AddMonths(-11).AddDays(1 - today.Day); // First day of 12 months ago
-                var endDate = today;
-
-                // Group by month and calculate total revenue
-                var revenueData = _context.HairReservation
-                    .Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate)
-                    .GroupBy(r => new { r.ReservationDate.Year, r.ReservationDate.Month })
-                    .OrderBy(g => g.Key.Year)
-                    .ThenBy(g => g.Key.Month)
-                    .Select(g => new
-                    {
-                        YearMonth = new DateTime(g.Key.Year, g.Key.Month, 1),
-                        TotalRevenue = g.Sum(r => r.Cost)
-                    })
-                    .ToList();
-
-                if (revenueData.Count > 0)
-                {
-                    // Prepare data for the bar chart
-                    double[] monthValues = revenueData.Select(d => (double)d.TotalRevenue).ToArray();
-                    double[] monthPositions = Enumerable.Range(0, revenueData.Count).Select(i => (double)i).ToArray();
-
-                    // Clear the plot
-                    formsPlot1.Plot.Clear();
-
-                    // Create bar chart with ScottPlot 5
-                    var bars = formsPlot1.Plot.Add.Bars(monthPositions, monthValues);
-                    bars.ValueLabelStyle.IsVisible = true;
-
-                    formsPlot1.Plot.Title("최근 월별(12달) 매출 현황");
-                    formsPlot1.Plot.XLabel("월");
-                    formsPlot1.Plot.YLabel("매출액 (원)");
-
-                    // Set font for Title and Axis Labels
-                    formsPlot1.Plot.Axes.Title.Label.FontName = "맑은 고딕";
-                    formsPlot1.Plot.Axes.Bottom.Label.FontName = "맑은 고딕"; // X-axis label
-                    formsPlot1.Plot.Axes.Left.Label.FontName = "맑은 고딕";   // Y-axis label
-
-                    
-                    // Set X-axis ticks manually with Korean month labels
-                    var ticks = new List<ScottPlot.Tick>();
-                    string[] koreanMonths = { "1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월" };
-                    for (int i = 0; i < revenueData.Count; i++)
-                    {
-                        int monthNum = revenueData[i].YearMonth.Month - 1;
-                        ticks.Add(new ScottPlot.Tick(i, koreanMonths[monthNum]));
-                    }
-                    formsPlot1.Plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks.ToArray());
-                    // Set all label fonts to Korean font
-                    formsPlot1.Plot.Axes.Bottom.TickLabelStyle.FontName = "맑은 고딕";
-                    formsPlot1.Plot.Axes.Bottom.TickLabelStyle.FontSize = 10;
-                    formsPlot1.Plot.Axes.Left.TickLabelStyle.FontName = "맑은 고딕";
-                    formsPlot1.Plot.Axes.Left.TickLabelStyle.FontSize = 10;
-
-
-
-                    // Set bar value label font
-                    bars.ValueLabelStyle.FontName = "맑은 고딕";
-                    bars.ValueLabelStyle.FontSize = 10;
-
-                    // Refresh the plot
-                    formsPlot1.Refresh();
-                }
-                else
-                {
-                    MessageBox.Show("표시할 예약 데이터가 없습니다.", "정보", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"차트 데이터 로드 중 오류가 발생했습니다: {ex.Message}", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
-        }
-
-        // 최근 12개월 기준 시술이 가장 많았던 달
-        private void LoadMonthlyServiceChart()
-        {
-            try
-            {
-                var today = DateTime.Today;
-                var startDate = today.AddMonths(-11).AddDays(1 - today.Day);
-                var endDate = today;
-
-                var monthlyServiceData = _context.HairReservation
-                    .Where(r => r.ReservationDate >= startDate && r.ReservationDate <= endDate)
-                    .GroupBy(r => new { r.ReservationDate.Year, r.ReservationDate.Month })
-                    .OrderBy(g => g.Key.Year)
-                    .ThenBy(g => g.Key.Month)
-                    .Select(g => new
-                    {
-                        YearMonth = new DateTime(g.Key.Year, g.Key.Month, 1),
-                        ServiceCount = g.Count()
-                    })
-                    .ToList();
-
-                if (monthlyServiceData.Count > 0)
-                {
-                    double[] monthValues = monthlyServiceData.Select(d => (double)d.ServiceCount).ToArray();
-                    double[] monthPositions = Enumerable.Range(0, monthlyServiceData.Count).Select(i => (double)i).ToArray();
-
-                    formsPlot2.Plot.Clear();
-
-                    var bars = formsPlot2.Plot.Add.Bars(monthPositions, monthValues);
-                    bars.ValueLabelStyle.IsVisible = true;
-
-                    formsPlot2.Plot.Title("최근 12개월 월별 시술 횟수");
-                    formsPlot2.Plot.XLabel("월");
-                    formsPlot2.Plot.YLabel("시술 횟수");
-
-                    formsPlot2.Plot.Axes.Title.Label.FontName = "맑은 고딕";
-                    formsPlot2.Plot.Axes.Bottom.Label.FontName = "맑은 고딕";
-                    formsPlot2.Plot.Axes.Left.Label.FontName = "맑은 고딕";
-
-                    var ticks = new List<ScottPlot.Tick>();
-                    string[] koreanMonths = { "1월", "2월", "3월", "4월", "5월", "6월", "7월", "8월", "9월", "10월", "11월", "12월" };
-                    for (int i = 0; i < monthlyServiceData.Count; i++)
-                    {
-                        int monthNum = monthlyServiceData[i].YearMonth.Month - 1;
-                        ticks.Add(new ScottPlot.Tick(i, koreanMonths[monthNum]));
-                    }
-                    formsPlot2.Plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericManual(ticks.ToArray());
-                    formsPlot2.Plot.Axes.Bottom.TickLabelStyle.FontName = "맑은 고딕";
-                    formsPlot2.Plot.Axes.Bottom.TickLabelStyle.FontSize = 10;
-                    formsPlot2.Plot.Axes.Left.TickLabelStyle.FontName = "맑은 고딕";
-                    formsPlot2.Plot.Axes.Left.TickLabelStyle.FontSize = 10;
-
-                    bars.ValueLabelStyle.FontName = "맑은 고딕";
-                    bars.ValueLabelStyle.FontSize = 10;
-
-                    formsPlot2.Refresh();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"월별 시술 차트 로드 중 오류가 발생했습니다: {ex.Message}", "오류", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

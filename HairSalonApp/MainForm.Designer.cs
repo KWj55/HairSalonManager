@@ -31,7 +31,6 @@ namespace HairSalonApp
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.tabControlMain = new System.Windows.Forms.TabControl();
             this.tabPageReservations = new System.Windows.Forms.TabPage();
-            this.tabPageStatistics = new System.Windows.Forms.TabPage();
             this.tableLayoutPanelReservations = new System.Windows.Forms.TableLayoutPanel();
             this.dataGridViewReservations = new System.Windows.Forms.DataGridView();
             this.panel1 = new System.Windows.Forms.Panel();
@@ -42,19 +41,18 @@ namespace HairSalonApp
             this.panelTopControls = new System.Windows.Forms.Panel();
             this.comboBoxTables = new System.Windows.Forms.ComboBox();
             this.lblSelectTable = new System.Windows.Forms.Label();
+            this.tabPageStatistics = new System.Windows.Forms.TabPage();
             this.tableLayoutPanelStatistics = new System.Windows.Forms.TableLayoutPanel();
-            this.formsPlot1 = new ScottPlot.WinForms.FormsPlot();
-            this.formsPlot2 = new ScottPlot.WinForms.FormsPlot();
             this.formsPlot3 = new ScottPlot.WinForms.FormsPlot();
             this.formsPlot4 = new ScottPlot.WinForms.FormsPlot();
             this.tableLayoutPanel1.SuspendLayout();
             this.tabControlMain.SuspendLayout();
             this.tabPageReservations.SuspendLayout();
-            this.tabPageStatistics.SuspendLayout();
             this.tableLayoutPanelReservations.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewReservations)).BeginInit();
             this.panel1.SuspendLayout();
             this.panelTopControls.SuspendLayout();
+            this.tabPageStatistics.SuspendLayout();
             this.tableLayoutPanelStatistics.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -93,17 +91,6 @@ namespace HairSalonApp
             this.tabPageReservations.Text = "예약 관리";
             this.tabPageReservations.UseVisualStyleBackColor = true;
             // 
-            // tabPageStatistics
-            // 
-            this.tabPageStatistics.Controls.Add(this.tableLayoutPanelStatistics);
-            this.tabPageStatistics.Location = new System.Drawing.Point(4, 24);
-            this.tabPageStatistics.Name = "tabPageStatistics";
-            this.tabPageStatistics.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPageStatistics.Size = new System.Drawing.Size(786, 566);
-            this.tabPageStatistics.TabIndex = 1;
-            this.tabPageStatistics.Text = "통계";
-            this.tabPageStatistics.UseVisualStyleBackColor = true;
-            // 
             // tableLayoutPanelReservations
             // 
             this.tableLayoutPanelReservations.ColumnCount = 1;
@@ -123,56 +110,6 @@ namespace HairSalonApp
             this.tableLayoutPanelReservations.Size = new System.Drawing.Size(780, 560);
             this.tableLayoutPanelReservations.TabIndex = 0;
             // 
-            // tableLayoutPanelStatistics
-            // 
-            this.tableLayoutPanelStatistics.ColumnCount = 2;
-            this.tableLayoutPanelStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanelStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanelStatistics.Controls.Add(this.formsPlot1, 0, 0);
-            this.tableLayoutPanelStatistics.Controls.Add(this.formsPlot2, 1, 0);
-            this.tableLayoutPanelStatistics.Controls.Add(this.formsPlot3, 0, 1);
-            this.tableLayoutPanelStatistics.Controls.Add(this.formsPlot4, 1, 1);
-            this.tableLayoutPanelStatistics.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanelStatistics.Location = new System.Drawing.Point(3, 3);
-            this.tableLayoutPanelStatistics.Name = "tableLayoutPanelStatistics";
-            this.tableLayoutPanelStatistics.RowCount = 2;
-            this.tableLayoutPanelStatistics.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanelStatistics.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this.tableLayoutPanelStatistics.Size = new System.Drawing.Size(780, 560);
-            this.tableLayoutPanelStatistics.TabIndex = 0;
-            // 
-            // formsPlot1
-            // 
-            this.formsPlot1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.formsPlot1.Location = new System.Drawing.Point(3, 3);
-            this.formsPlot1.Name = "formsPlot1";
-            this.formsPlot1.Size = new System.Drawing.Size(387, 274);
-            this.formsPlot1.TabIndex = 0;
-            // 
-            // formsPlot2
-            // 
-            this.formsPlot2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.formsPlot2.Location = new System.Drawing.Point(396, 3);
-            this.formsPlot2.Name = "formsPlot2";
-            this.formsPlot2.Size = new System.Drawing.Size(381, 274);
-            this.formsPlot2.TabIndex = 1;
-            // 
-            // formsPlot3
-            // 
-            this.formsPlot3.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.formsPlot3.Location = new System.Drawing.Point(3, 283);
-            this.formsPlot3.Name = "formsPlot3";
-            this.formsPlot3.Size = new System.Drawing.Size(387, 274);
-            this.formsPlot3.TabIndex = 2;
-            // 
-            // formsPlot4
-            // 
-            this.formsPlot4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.formsPlot4.Location = new System.Drawing.Point(396, 283);
-            this.formsPlot4.Name = "formsPlot4";
-            this.formsPlot4.Size = new System.Drawing.Size(381, 274);
-            this.formsPlot4.TabIndex = 3;
-            // 
             // dataGridViewReservations
             // 
             this.dataGridViewReservations.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
@@ -180,7 +117,7 @@ namespace HairSalonApp
             this.dataGridViewReservations.Location = new System.Drawing.Point(3, 73);
             this.dataGridViewReservations.Name = "dataGridViewReservations";
             this.dataGridViewReservations.ReadOnly = true;
-            this.dataGridViewReservations.Size = new System.Drawing.Size(794, 474);
+            this.dataGridViewReservations.Size = new System.Drawing.Size(774, 434);
             this.dataGridViewReservations.TabIndex = 0;
             // 
             // panel1
@@ -189,9 +126,9 @@ namespace HairSalonApp
             this.panel1.Controls.Add(this.btnEdit);
             this.panel1.Controls.Add(this.btnAdd);
             this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.panel1.Location = new System.Drawing.Point(3, 553);
+            this.panel1.Location = new System.Drawing.Point(3, 513);
             this.panel1.Name = "panel1";
-            this.panel1.Size = new System.Drawing.Size(794, 44);
+            this.panel1.Size = new System.Drawing.Size(774, 44);
             this.panel1.TabIndex = 2;
             // 
             // btnDelete
@@ -225,21 +162,20 @@ namespace HairSalonApp
             // 
             this.lblReservations.AutoSize = true;
             this.lblReservations.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-            this.lblReservations.Location = new System.Drawing.Point(3, 3);
+            this.lblReservations.Location = new System.Drawing.Point(3, 0);
             this.lblReservations.Name = "lblReservations";
-            this.lblReservations.Size = new System.Drawing.Size(100, 21);
+            this.lblReservations.Size = new System.Drawing.Size(80, 21);
+            this.lblReservations.TabIndex = 3;
             this.lblReservations.Text = "예약 현황";
             // 
             // panelTopControls
             // 
             this.panelTopControls.Controls.Add(this.comboBoxTables);
             this.panelTopControls.Controls.Add(this.lblSelectTable);
-            this.panelTopControls.ResumeLayout(false);
-            this.panelTopControls.PerformLayout();
             this.panelTopControls.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panelTopControls.Location = new System.Drawing.Point(3, 33);
             this.panelTopControls.Name = "panelTopControls";
-            this.panelTopControls.Size = new System.Drawing.Size(794, 34);
+            this.panelTopControls.Size = new System.Drawing.Size(774, 34);
             this.panelTopControls.TabIndex = 1;
             // 
             // comboBoxTables
@@ -255,8 +191,51 @@ namespace HairSalonApp
             this.lblSelectTable.AutoSize = true;
             this.lblSelectTable.Location = new System.Drawing.Point(15, 10);
             this.lblSelectTable.Name = "lblSelectTable";
-            this.lblSelectTable.Size = new System.Drawing.Size(100, 15);
+            this.lblSelectTable.Size = new System.Drawing.Size(74, 15);
+            this.lblSelectTable.TabIndex = 1;
             this.lblSelectTable.Text = "테이블 선택:";
+            // 
+            // tabPageStatistics
+            // 
+            this.tabPageStatistics.Controls.Add(this.tableLayoutPanelStatistics);
+            this.tabPageStatistics.Location = new System.Drawing.Point(4, 24);
+            this.tabPageStatistics.Name = "tabPageStatistics";
+            this.tabPageStatistics.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPageStatistics.Size = new System.Drawing.Size(786, 566);
+            this.tabPageStatistics.TabIndex = 1;
+            this.tabPageStatistics.Text = "통계";
+            this.tabPageStatistics.UseVisualStyleBackColor = true;
+            // 
+            // tableLayoutPanelStatistics
+            // 
+            this.tableLayoutPanelStatistics.ColumnCount = 2;
+            this.tableLayoutPanelStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanelStatistics.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanelStatistics.Controls.Add(this.formsPlot3, 0, 0);
+            this.tableLayoutPanelStatistics.Controls.Add(this.formsPlot4, 1, 0);
+            this.tableLayoutPanelStatistics.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanelStatistics.Location = new System.Drawing.Point(3, 3);
+            this.tableLayoutPanelStatistics.Name = "tableLayoutPanelStatistics";
+            this.tableLayoutPanelStatistics.RowCount = 1;
+            this.tableLayoutPanelStatistics.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tableLayoutPanelStatistics.Size = new System.Drawing.Size(780, 560);
+            this.tableLayoutPanelStatistics.TabIndex = 0;
+            // 
+            // formsPlot3
+            // 
+            this.formsPlot3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formsPlot3.Location = new System.Drawing.Point(3, 3);
+            this.formsPlot3.Name = "formsPlot3";
+            this.formsPlot3.Size = new System.Drawing.Size(384, 554);
+            this.formsPlot3.TabIndex = 2;
+            // 
+            // formsPlot4
+            // 
+            this.formsPlot4.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.formsPlot4.Location = new System.Drawing.Point(393, 3);
+            this.formsPlot4.Name = "formsPlot4";
+            this.formsPlot4.Size = new System.Drawing.Size(384, 554);
+            this.formsPlot4.TabIndex = 3;
             // 
             // MainForm
             // 
@@ -270,11 +249,11 @@ namespace HairSalonApp
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tabControlMain.ResumeLayout(false);
             this.tabPageReservations.ResumeLayout(false);
-            this.tabPageStatistics.ResumeLayout(false);
             this.tableLayoutPanelReservations.ResumeLayout(false);
             this.tableLayoutPanelReservations.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dataGridViewReservations)).EndInit();
             this.panel1.ResumeLayout(false);
+            this.tabPageStatistics.ResumeLayout(false);
             this.tableLayoutPanelStatistics.ResumeLayout(false);
             this.ResumeLayout(false);
 
@@ -288,8 +267,6 @@ namespace HairSalonApp
         private System.Windows.Forms.TabPage tabPageStatistics;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanelReservations;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanelStatistics;
-        private ScottPlot.WinForms.FormsPlot formsPlot1;
-        private ScottPlot.WinForms.FormsPlot formsPlot2;
         private ScottPlot.WinForms.FormsPlot formsPlot3;
         private ScottPlot.WinForms.FormsPlot formsPlot4;
         private System.Windows.Forms.DataGridView dataGridViewReservations;
@@ -301,7 +278,6 @@ namespace HairSalonApp
         private System.Windows.Forms.Panel panelTopControls;
         private System.Windows.Forms.ComboBox comboBoxTables;
         private System.Windows.Forms.Label lblSelectTable;
-
     }
 
 

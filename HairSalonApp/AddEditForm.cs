@@ -44,12 +44,19 @@ namespace HairSalonApp
             _propertyControls.Clear(); // Clear existing control references
 
             var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
-                                 .Where(p => p.CanWrite && 
-                                             !p.Name.EndsWith("Id") && // Exclude direct ID properties
-                                             !p.Name.EndsWith("s") && // Exclude collection navigation properties like HairReservations
-                                             !p.PropertyType.IsGenericType && // Exclude ICollection<T>
-                                             p.Name != "Customer" && p.Name != "HairDesigner" // Exclude single navigation properties
-                                       ) 
+                                 .Where(p =>
+                                 {
+                                     if (!p.CanWrite) return false;
+                                     if (p.GetCustomAttribute<System.ComponentModel.DataAnnotations.KeyAttribute>() != null) return false;
+
+                                     if (p.PropertyType.IsGenericType && p.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>)) return false;
+                                     if (p.Name == "Customer" || p.Name == "HairDesigner" || p.Name == "DesignerService") return false;
+
+                                     // Exclude foreign keys that are handled specially for HairReservation
+                                     if (type == typeof(HairReservation) && (p.Name == "CustomerId" || p.Name == "DesignerId")) return false;
+
+                                     return true;
+                                 })
                                  .ToList();
 
             int yPos = 10;
